@@ -72,6 +72,17 @@ python -m src.evaluate path/to/data.zip --output evaluation.json
 - Deney, URL metnini çevrimdışı işler ve bağlantıları ziyaret etmez. Kullanılan model bu deney için yeniden eğitilir. Hugging Face demosu ayrı bir dağıtımdır ve buradaki skorlar canlı demoya ait değildir.
 - Ölçüm aynı açık veri kaynağı içindeki yeni alan adlarını kapsar. Farklı tarih veya veri kaynağındaki genelleme ayrıca test edilmelidir.
 
+#### İlk doğrulanmış sonuç
+
+[PhiUSIIL test raporu](reports/phiusil_evaluation.json), eğitimden ve doğrulamadan ayrı **42.062 URL** ve **35.088 alan adı** içerir. Test ROC-AUC değeri **0,8403**. [GitHub Actions çalıştırması](https://github.com/almina-nur/PhishGuard-AI/actions/runs/46174663970) altı testi ve veri seti değerlendirmesini tamamladı.
+
+| Eşik | Yanlış pozitif | Kaçırılan oltalama | Test F1 |
+| --- | ---: | ---: | ---: |
+| 0,5000 | 378 | 6.238 | 0,7298 |
+| 0,5747 | 268 | 6.334 | 0,7281 |
+
+Seçilen eşik 110 daha az yanlış pozitif üretti ve 96 ek oltalama örneğini kaçırdı. Bu sonuç, eşiği belirlerken yanlış alarm ile kaçırılan olayların maliyetini birlikte değerlendirmenin neden önemli olduğunu gösterir.
+
 ## 🏗️ Mimari
 
 ```mermaid
@@ -115,8 +126,8 @@ PhishGuard-AI/
 
 * [ ] Geniş ve dengeli açık oltalama/meşru URL veri setleriyle yeniden eğitim ve `F1 / ROC-AUC` raporlaması
 * [ ] Alan adı entropisi, TLD/alt alan adı derinliği ve kısaltılmış URL sinyalleriyle öznitelik setinin genişletilmesi
-* [ ] Eşik (*threshold*) optimizasyonu ve false-positive / false-negative hata analizi
-* [ ] Otomatik testler (`pytest`) ve CI iş akışının eklenmesi
+* [x] Ayrı doğrulama kümesinde eşik seçimi ve test kümesinde yanlış pozitif / yanlış negatif analizi
+* [x] URL öznitelikleri ve değerlendirme için otomatik testler ve CI iş akışı
 
 ## 🤝 Katkı Sağlama
 
