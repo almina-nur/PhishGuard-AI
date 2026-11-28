@@ -64,5 +64,28 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(select_threshold([0, 0, 1, 1], [0.2, 0.7, 0.9, 0.6], 0.5), 0.6)
 
 
+    def test_external_corpus_excludes_primary_domains_and_keeps_threshold(self):
+        import numpy as np
+        from unittest.mock import Mock
+
+        from src.evaluate import evaluate_external
+
+        model = Mock()
+        model.predict_proba.return_value = np.asarray([[0.4, 0.6], [0.3, 0.7]])
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "external.csv"
+            csv_path.write_text(
+                "URL,label\nshared.test,0\npositive.test,0\nnegative.test,1\n",
+                encoding="utf-8",
+            )
+            report = evaluate_external(
+                csv_path, lambda host: host, {"shared.test"}, model, 0.65
+            )
+        self.assertEqual(report["rows_scored"], 2)
+        self.assertEqual(report["overlapping_domain_rows_removed"], 1)
+        self.assertEqual(report["selected"]["threshold"], 0.65)
+        self.assertEqual(report["selected"]["false_negatives"], 1)
+        self.assertEqual(report["selected"]["false_positives"], 1)
+
 if __name__ == "__main__":
     unittest.main()

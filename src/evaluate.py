@@ -115,7 +115,36 @@ def threshold_metrics(labels, scores, threshold):
     }
 
 
-def evaluate(path, max_fpr):
+def file_sha256(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def evaluate_external(path, domain_key, primary_domains, model, threshold):
+    """Measure a frozen model and threshold on non-overlapping external domains."""
+    import numpy as np
+    from sklearn.metrics import average_precision_score, roc_auc_score
+
+    features, labels, groups, cleaning = prepare(read_rows(path), domain_key)
+    keep = [index for index, domain in enumerate(groups) if domain not in primary_domains]
+    selected_labels = np.asarray([labels[index] for index in keep])
+    if set(selected_labels) != {0, 1}:
+        raise ValueError("External CSV must contain both classes after excluding primary domains.")
+    external_scores = model.predict_proba([features[index] for index in keep])[:, 1]
+    return {
+        "dataset_sha256": file_sha256(path),
+        "rows_scored": len(keep),
+        "domains_scored": len({groups[index] for index in keep}),
+        "overlapping_domain_rows_removed": len(labels) - len(keep),
+        "cleaning": cleaning,
+        "roc_auc": float(roc_auc_score(selected_labels, external_scores)),
+        "average_precision": float(average_precision_score(selected_labels, external_scores)),
+        "default": threshold_metrics(selected_labels, external_scores, 0.5),
+        "selected": threshold_metrics(selected_labels, external_scores, threshold),
+    }
+
+
+def evaluate(path, max_fpr, external_path=None):
     import numpy as np
     import sklearn
     import tldextract
@@ -144,10 +173,8 @@ def evaluate(path, max_fpr):
     threshold = select_threshold(labels[validation], validation_scores, max_fpr)
     test_scores = model.predict_proba(features[test])[:, 1]
 
-    with path.open("rb") as source:
-        digest = hashlib.file_digest(source, "sha256").hexdigest()
-    return {
-        "dataset_sha256": digest,
+    report = {
+        "dataset_sha256": file_sha256(path),
         "seed": SEED,
         "scikit_learn_version": sklearn.__version__,
         "cleaning": cleaning,
@@ -168,17 +195,27 @@ def evaluate(path, max_fpr):
             "selected": threshold_metrics(labels[test], test_scores, threshold),
         },
     }
+    if external_path is not None:
+        report["external"] = evaluate_external(
+            external_path, domain_key, set(groups), model, threshold
+        )
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path, help="UCI CSV or its original ZIP")
+    parser.add_argument(
+        "--external-csv",
+        type=Path,
+        help="Independent CSV with URL and UCI-style label columns (0 phishing, 1 legitimate)",
+    )
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--max-validation-fpr", type=float, default=0.01)
     args = parser.parse_args()
     if not 0 <= args.max_validation_fpr <= 1:
         parser.error("--max-validation-fpr must be between 0 and 1")
-    result = evaluate(args.dataset, args.max_validation_fpr)
+    result = evaluate(args.dataset, args.max_validation_fpr, args.external_csv)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
