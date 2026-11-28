@@ -40,6 +40,14 @@ python -m src.evaluate path/to/data.zip --output evaluation.json
 
 Seçilen eşik 110 daha az yanlış pozitif üretti ve 96 ek oltalama örneğini kaçırdı. Bu sonuç, eşiği belirlerken yanlış alarm ile kaçırılan olayların maliyetini birlikte değerlendirmenin neden önemli olduğunu gösterir.
 
+## Bağımsız veri setiyle değerlendirme
+
+```sh
+python -m src.evaluate path/to/phiusil.zip --external-csv path/to/external.csv --output evaluation.json
+```
+
+Dış CSV dosyası `URL,label` sütunlarını kullanır. UCI etiket düzeninde `0` oltalama, `1` meşru kayıttır. Dosyanın kaynağını ve toplama dönemini raporla. Komut ana veri setindeki alan adlarıyla örtüşen dış kayıtları çıkarır, kalan kayıtları ana doğrulama kümesinde seçilen sabit eşikle puanlar ve sonucu `external` alanına yazar. Etiketler ve URL'ler çevrimdışı işlenir. Yukarıdaki sayılar PhiUSIIL deneyine aittir.
+
 ## Yol haritası
 
 - [x] Açık veri setinde alan adı ayrımıyla eğitim, doğrulama ve test
