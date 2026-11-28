@@ -56,6 +56,22 @@ python -m notebook notebooks/01_data_audit_and_eda.ipynb
 2. **Sözdizimsel özellikler tek başına tüm saldırıları kapsamaz.** URL uzunluğu, tire/rakam/nokta sayıları, HTTPS ve IP kullanımı güçlü başlangıç sinyalleri verir; ancak IDN/homograf saldırıları, yeni kaydedilmiş alan adları veya sayfa içeriği/DNS sinyalleri olmadan bazı gelişmiş oltalama URL'leri gözden kaçabilir.
 3. **Gerçek dünya veri setiyle doğrulama şart.** Küçük veya sentetik örneklerle elde edilen yüksek skorlar gerçek trafikteki çeşitliliği temsil etmez; `Precision`, `Recall`, `F1-Score` ve `ROC-AUC` metriklerinin geniş ve bağımsız bir test setinde ölçülmesi gerekir.
 
+### Alan adı ayrımıyla çevrimdışı değerlendirme
+
+[UCI PhiUSIIL veri setinin](https://archive.ics.uci.edu/dataset/967/phiusil-phishing-url-dataset) ZIP dosyasını indir. Aşağıdaki komutlar Python 3.11 kullanır.
+
+```sh
+python -m pip install -r requirements-benchmark.txt
+python -m unittest discover -s tests -v
+python -m src.evaluate path/to/data.zip --output evaluation.json
+```
+
+- Değerlendirme, URL kök alan adına göre eğitim, doğrulama ve test kümelerini ayırır. Tekrarlanan URL'ler bir kez sayılır ve çelişen etiketli tekrarlar çıkarılır.
+- Oltalama pozitif sınıftır. Varsayılan ayar, doğrulama kümesinde yanlış pozitif oranı en fazla %1 olan eşiklerden F1'i en yüksek olanı seçer.
+- JSON raporu, dokunulmamış test kümesinde hem 0.5 eşiğinin hem seçilen eşiğin sonuçlarını, ROC-AUC ve ortalama precision ile birlikte verir. Doğrulamadaki %1 sınırı test kümesi için garanti değildir.
+- Deney, URL metnini çevrimdışı işler ve bağlantıları ziyaret etmez. Kullanılan model bu deney için yeniden eğitilir. Hugging Face demosu ayrı bir dağıtımdır ve buradaki skorlar canlı demoya ait değildir.
+- Ölçüm aynı açık veri kaynağı içindeki yeni alan adlarını kapsar. Farklı tarih veya veri kaynağındaki genelleme ayrıca test edilmelidir.
+
 ## 🏗️ Mimari
 
 ```mermaid
