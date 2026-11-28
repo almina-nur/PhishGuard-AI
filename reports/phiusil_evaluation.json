@@ -1,0 +1,65 @@
+{
+  "dataset_sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
+  "seed": 42,
+  "scikit_learn_version": "1.5.2",
+  "cleaning": {
+    "invalid_url_rows": 0,
+    "duplicate_rows": 2262,
+    "conflicting_unique_urls_removed": 42
+  },
+  "splits": {
+    "train": {
+      "rows": 147632,
+      "domains": 105287,
+      "phishing_rows": 66799
+    },
+    "validation": {
+      "rows": 43797,
+      "domains": 35093,
+      "phishing_rows": 16712
+    },
+    "test": {
+      "rows": 42062,
+      "domains": 35088,
+      "phishing_rows": 15172
+    }
+  },
+  "validation_max_fpr": 0.01,
+  "validation": {
+    "threshold": 0.5747379461330494,
+    "true_negatives": 26822,
+    "false_positives": 263,
+    "false_negatives": 5936,
+    "true_positives": 10776,
+    "false_positive_rate": 0.009710171681742662,
+    "precision": 0.9761753782045475,
+    "recall": 0.6448061273336525,
+    "f1": 0.776620662318475
+  },
+  "test": {
+    "roc_auc": 0.8403345848967051,
+    "average_precision": 0.8337101369378919,
+    "default": {
+      "threshold": 0.5,
+      "true_negatives": 26512,
+      "false_positives": 378,
+      "false_negatives": 6238,
+      "true_positives": 8934,
+      "false_positive_rate": 0.014057270360728895,
+      "precision": 0.9594072164948454,
+      "recall": 0.588847877669391,
+      "f1": 0.7297827152426074
+    },
+    "selected": {
+      "threshold": 0.5747379461330494,
+      "true_negatives": 26622,
+      "false_positives": 268,
+      "false_negatives": 6334,
+      "true_positives": 8838,
+      "false_positive_rate": 0.009966530308664932,
+      "precision": 0.9705688556995388,
+      "recall": 0.5825204323754284,
+      "f1": 0.7280665623197957
+    }
+  }
+}

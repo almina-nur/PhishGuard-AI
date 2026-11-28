@@ -1,0 +1,39 @@
+name: PhishGuard evaluation
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'requirements-benchmark.txt', '.github/workflows/evaluation.yml']
+  pull_request:
+    paths: ['src/**', 'tests/**', 'requirements-benchmark.txt', '.github/workflows/evaluation.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-benchmark.txt
+      - run: python -m pip install -r requirements-benchmark.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Download the UCI dataset
+        run: curl --fail --show-error --silent --location --retry 3 'https://archive.ics.uci.edu/static/public/967/phiusiil%2Bphishing%2Burl%2Bdataset.zip' --output data.zip
+      - name: Score the held-out domains
+        run: |
+          python -m src.evaluate data.zip --output evaluation.json
+          cat evaluation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phishguard-domain-evaluation
+          path: evaluation.json
+          if-no-files-found: error
